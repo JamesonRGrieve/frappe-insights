@@ -8,20 +8,24 @@ requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    "pandas~=2.3.3",
+    # Fork: pinned to exactly what prod-frappe runs (python 3.14.6, frappe 16.62.2; read 2026-12-14), so the gate
+    # tests the versions production serves.
+    "pandas==2.3.3",
     "SQLAlchemy==2.0.41",
     "python-telegram-bot==21.4",
-    "duckdb~=1.4.3",
-    "sqlglot>=30.12.0,<30.18",
-    "ibis-framework~=11.0.0",
-    "ibis-framework[duckdb]",
-    "ibis-framework[mysql]",
-    "ibis-framework[sqlite]",
-    "ibis-framework[clickhouse]",
-    "ibis-framework[postgres]",
+    "duckdb==1.4.3",
+    "sqlglot==30.16.0",
+    "ibis-framework==11.0.0",
+    "ibis-framework[duckdb]==11.0.0",
+    "ibis-framework[mysql]==11.0.0",
+    "ibis-framework[sqlite]==11.0.0",
+    "ibis-framework[clickhouse]==11.0.0",
+    "ibis-framework[postgres]==11.0.0",
     # "ibis-framework[mssql]",
     # "ibis-framework[bigquery]",
-    "psycopg[binary]",
+    "psycopg[binary]==3.3.4",
+    "psycopg-binary==3.3.4",
+    "psycopg2-binary==2.9.12",
 ]
 
 [tool.bench.frappe-dependencies]
