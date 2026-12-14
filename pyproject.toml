@@ -48,6 +48,19 @@ build-backend = "flit_core.buildapi"
 [tool.bench.dev-dependencies]
 coverage = "~=7.10.0"
 
+[tool.basedpyright]
+# Fork: the reference gate's strict check (tools/ratchet.py, .ratchet-baseline.json), measured on the fork's own lines
+# only (tools/ci.sh UPSTREAM_BASE).
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+include = ["insights", "tools"]
+# The shared Frappe and ERPNext stubs (tools/types/python, partial stub packages: whatever they leave out is read
+# from frappe's and erpnext's own source). They are the reference's, copied verbatim, so they are not measured here.
+stubPath = "tools/types/python"
+exclude = ["tools/types/python", "frontend"]
+reportMissingTypeStubs = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+
 
 [tool.ruff]
 line-length = 110
@@ -81,6 +94,15 @@ ignore = [
     "RUF001", # string contains ambiguous unicode character
 ]
 typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.lint.isort]
+# frappe's TypeExporter writes a controller's TYPE_CHECKING imports as one block sorted as text (frappe.types, the
+# app's own and other apps' doctypes). Keeping frappe, the apps it runs with and this app in one section makes that
+# block pass I001 whatever the app's name. A copy lists its own package and its DEPS apps here.
+section-order = ["future", "standard-library", "third-party", "frappe", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+frappe = ["frappe", "erpnext", "payments", "insights"]
 
 [tool.ruff.format]
 quote-style = "double"

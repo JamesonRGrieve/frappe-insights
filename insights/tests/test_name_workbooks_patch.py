@@ -7,7 +7,6 @@ schema is never touched: the patch module's `frappe` is replaced for the call.""
 from unittest.mock import MagicMock, patch
 
 from frappe.tests import UnitTestCase
-
 from insights.patches import name_workbooks_as_strings
 
 WORKBOOK = "Insights Workbook"
