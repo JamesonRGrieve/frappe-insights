@@ -1,49 +1,47 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+from unittest.mock import Mock, patch
+
 import frappe
+from frappe.tests import UnitTestCase
 
-from insights.insights.doctype.insights_data_source.sources.frappe_db import SiteDB
-from insights.tests.base import InsightsIntegrationTestCase
+from insights.insights.doctype.insights_data_source_v3.connectors.frappe_db import (
+    get_primary_data_source,
+    get_replica_data_source,
+)
+from insights.insights.doctype.insights_data_source_v3.connectors.mariadb import (
+    get_mariadb_connection,
+)
 
-SITE_DB = "Site DB"
-SSL_URL_KEYS = ("ssl", "ssl_ca", "ssl_cert", "ssl_key", "ssl_check_hostname", "ssl_verify_cert")
+SOCKET = "/run/mysqld/mysqld.sock"
 
 
-class TestSiteDBConnection(InsightsIntegrationTestCase):
-    """The site's own database is reached exactly as Frappe reaches it."""
+def socket_only_conf():
+    conf = {"db_socket": SOCKET, "db_host": None, "db_port": None}
+    return patch.dict(frappe.local.conf, conf)
 
-    def tearDown(self):
-        for key in ("db_ssl_ca", "db_ssl_cert", "db_ssl_key", "db_ssl_check_hostname"):
-            frappe.local.conf.pop(key, None)
-        super().tearDown()
 
-    def test_connects_without_tls_when_the_site_has_no_db_ssl_ca(self):
-        site_db = SiteDB(SITE_DB)
-        self.assertFalse(set(site_db.engine.url.query) & set(SSL_URL_KEYS), site_db.engine.url.query)
-        # A live round trip: a server that offers TLS with a self-signed certificate (MariaDB
-        # 11.4+ by default) used to fail here with CERTIFICATE_VERIFY_FAILED.
-        self.assertTrue(site_db.test_connection(log_errors=False))
+class TestSiteDBSocket(UnitTestCase):
+    # @feature data-source.site-db-socket
+    def test_a_site_config_naming_only_a_socket_connects_the_site_db_over_it(self):
+        with (
+            socket_only_conf(),
+            patch("MySQLdb.connect", return_value=Mock()) as connect,
+            patch("ibis.mysql.from_connection"),
+            patch("ibis.mysql.connect") as tcp_connect,
+        ):
+            get_mariadb_connection(get_primary_data_source())
 
-    def test_follows_the_sites_db_ssl_settings(self):
-        frappe.local.conf.db_ssl_ca = "/etc/mysql/ssl/ca.pem"
-        frappe.local.conf.db_ssl_cert = "/etc/mysql/ssl/client-cert.pem"
-        frappe.local.conf.db_ssl_key = "/etc/mysql/ssl/client-key.pem"
-        frappe.local.conf.db_ssl_check_hostname = True
-        engine = SiteDB(SITE_DB).engine
-        _, kwargs = engine.dialect.create_connect_args(engine.url)
-        self.assertEqual(
-            kwargs["ssl"],
-            {
-                "ca": "/etc/mysql/ssl/ca.pem",
-                "cert": "/etc/mysql/ssl/client-cert.pem",
-                "key": "/etc/mysql/ssl/client-key.pem",
-                "check_hostname": True,
-            },
-        )
-        self.assertNotIn("ssl_verify_cert", kwargs)
+        self.assertEqual(connect.call_args.kwargs["unix_socket"], SOCKET)
+        self.assertNotIn("host", connect.call_args.kwargs)
+        tcp_connect.assert_not_called()
 
-    def test_client_certificate_only_with_both_cert_and_key(self):
-        frappe.local.conf.db_ssl_ca = "/etc/mysql/ssl/ca.pem"
-        frappe.local.conf.db_ssl_cert = "/etc/mysql/ssl/client-cert.pem"
-        engine = SiteDB(SITE_DB).engine
-        _, kwargs = engine.dialect.create_connect_args(engine.url)
-        self.assertEqual(kwargs["ssl"], {"ca": "/etc/mysql/ssl/ca.pem", "check_hostname": False})
+    # @feature data-source.site-db-socket
+    def test_a_replica_connects_over_tcp_past_the_primary_socket(self):
+        for replica_conf in ({"replica_host": "replica.internal"}, {"replica_db_port": 3311}):
+            with (
+                self.subTest(**replica_conf),
+                socket_only_conf(),
+                patch.dict(frappe.local.conf, replica_conf),
+            ):
+                replica = get_replica_data_source()
+
+            self.assertIsNone(replica.unix_socket)
