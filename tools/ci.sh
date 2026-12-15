@@ -676,7 +676,8 @@ if [ "$rc" != 0 ] && [ "${#KNOWN_UPSTREAM_FAILURES[@]}" -gt 0 ] && [ -s "$JUNIT"
 	for test in "${failed[@]}"; do
 		evidence=""
 		for known in "${KNOWN_UPSTREAM_FAILURES[@]}"; do
-			[ "${known%% *}" = "$test" ] && evidence="${known#* }"
+			# A failing subTest is reported as "<test> (key='value')"; it matches its test's entry (insights run 10).
+			[ "${known%% *}" = "${test%% (*}" ] && evidence="${known#* }"
 		done
 		if [ -n "$evidence" ]; then
 			echo "KNOWN_UPSTREAM_FAILURE $test ($evidence)"
