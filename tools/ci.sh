@@ -707,12 +707,13 @@ fi
 # Each defined test is keyed by its file's module and its name, so two files with a test of the same name count as two
 # (a name-only sort -u merged them: inventory 166 names for 168 tests, referrals 139 for 140). A JUnit testcase
 # matches when its classname has the module as a dotted segment (unittest's <module>.<Class>, pytest's dotted path)
-# and its name is the test's; pytest names a parametrized case test_x[…].
+# and its name is the test's; pytest names a parametrized case test_x[…], and unittest a failing subTest
+# "test_x (key='value')" with no plain test_x entry (insights run 9).
 mapfile -t DEFINED_TESTS < <(cd "$ROOT" && tracked "${test_dirs[@]}" | grep -z '/test_[^/]*\.py$' |
 	xargs -0 grep -HoP '^\s*def \Ktest_\w+' | sed -E 's#^(.*/)?([^/]+)\.py:#\2 #' | sort -u)
 for entry in "${DEFINED_TESTS[@]}"; do
 	read -r module test <<<"$entry"
-	grep -Eqs "classname=\"([^\"]*\.)?$module(\.[^\"]*)?\" name=\"$test(\"|\[)" "$JUNIT" "$PURE_JUNIT" ||
+	grep -Eqs "classname=\"([^\"]*\.)?$module(\.[^\"]*)?\" name=\"$test(\"|\[| \()" "$JUNIT" "$PURE_JUNIT" ||
 		{ echo "TEST_NOT_RUN $module.$test"; rc=4; }
 done
 # Coverage never measures patches (frappe omits them), so every tracked patch module must be imported by name in a
