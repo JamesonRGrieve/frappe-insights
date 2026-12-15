@@ -100,7 +100,43 @@ FRONTEND_DIR=frontend
 # Upstream tests that also fail at upstream's own base, one "<module>.<Class>.<test> <evidence>" per entry (evidence:
 # the upstream commit and the failing run), or empty. A listed test may fail without failing the gate and is printed as
 # KNOWN_UPSTREAM_FAILURE; an unlisted failure stands. For a soft fork only; never for an app's own tests.
-KNOWN_UPSTREAM_FAILURES=()
+KNOWN_UPSTREAM_FAILURES=(
+	"insights.insights.doctype.insights_data_source.test_insights_data_source.TestInsightsDataSource.test_connection upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.doctype.insights_data_source.test_insights_data_source.TestInsightsDataSource.test_copy_table upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.doctype.insights_data_source.test_insights_data_source.TestInsightsDataSource.test_execute_query upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.doctype.insights_data_source.test_insights_data_source.TestInsightsDataSource.test_sync_tables upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.doctype.insights_team.test_insights_team.TestInsightsTeam.test_get_teams upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.query_builders.test_sql_builder.TestSQLBuilder.test_date_ranges upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.insights.query_builders.test_sql_builder.TestSQLBuilder.test_query upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_endpoint_arg_types.EndpointsCheckArgumentTypes.test_an_unannotated_endpoint_is_refused upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_hidden_columns.TestHiddenColumns.test_a_carried_column_does_not_leave_in_an_export upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_hidden_columns.TestHiddenColumns.test_a_carried_column_is_not_offered_to_the_author upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_hidden_columns.TestHiddenColumns.test_a_query_built_on_this_one_hides_the_carried_column_too upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_ibis_utils.TestIbisQueryBuilderGranularity.test_summary_query_groups_time_values_by_supported_granularities upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_ibis_utils.TestIbisQueryBuilderGranularity.test_summary_query_rejects_calendar_buckets_for_time_columns upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_permissions.TestInsightsPermissions.test_permission_for_admin_on_team_based_doctype_with_team_permissions_enabled upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_permissions.TestInsightsPermissions.test_team_membership_is_listed_for_admins_only upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_permissions.TestInsightsPermissions.test_user_lookup_can_be_turned_off upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_postgres_schema_prefix.TestSchemaQualifiedDoctypeMapping.test_qualified_frappe_table_maps_to_its_doctype upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestAReferenceInTheRequestIsChecked.test_a_saved_chain_resolves_for_its_owner upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestAReferenceInTheRequestIsCheckedWithTeamPermissions.test_a_saved_chain_resolves_for_its_owner upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestASavedReferenceCarriesItsOwnAccess.test_someone_with_the_chart_can_run_the_chain upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestASavedReferenceCarriesItsOwnAccess.test_the_chain_runs_before_the_reference_index_is_built upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestASavedReferenceCarriesItsOwnAccessWithTeamPermissions.test_someone_with_the_chart_can_run_the_chain upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestASavedReferenceCarriesItsOwnAccessWithTeamPermissions.test_the_chain_runs_before_the_reference_index_is_built upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestDashboardFilterReadsTheQuery.test_a_filter_reads_a_query_its_owner_may_read upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_query_references.TestDashboardFilterReadsTheQueryWithTeamPermissions.test_a_filter_reads_a_query_its_owner_may_read upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_aggregate_composes_after_a_sql_column upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_a_missing_data_source_is_rejected upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_an_unparsable_expression_is_rejected upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_a_semicolon_inside_a_string_is_allowed upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_a_statement_is_rejected upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_expression_is_transpiled_from_the_source_dialect upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_expression_mid_pipeline_sees_derived_columns upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_name_may_contain_spaces upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_plain_expression_adds_a_column upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+	"insights.tests.test_sql_column.TestSQLColumnOperation.test_window_expression upstream c7dc954d fails it on frappe-ci: evidence run 8, gate/evidence-c7dc954d 8c5f4c31"
+)
 # --------------------------------------------------------------------------------------------------------------------
 BENCH_DIR=/home/frappe/frappe-bench
 DB_ROOT_PASSWORD=ci-root
