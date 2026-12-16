@@ -1,9 +1,6 @@
 name: Frappe Compatibility Matrix
 
 on:
-  schedule:
-    # Daily at 02:00 AM UTC
-    - cron: '0 2 * * *'
   workflow_dispatch:
   # Every release is a push to version-3, so the PRs that feed it must install on both Frappe versions
   pull_request:

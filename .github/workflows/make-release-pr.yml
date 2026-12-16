@@ -2,9 +2,6 @@
 
 name: Create fortnightly release
 on:
-  schedule:
-    # 13:00 UTC -> 7pm IST on every alternate Tuesday
-    - cron: '0 13 * * 2/2'
   workflow_dispatch:
 
 jobs:

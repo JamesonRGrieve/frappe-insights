@@ -1,9 +1,7 @@
 name: E2E Tests
 
 on:
-  schedule:
-    # Run everday at midnight UTC / 5:30 IST
-    - cron: "0 0 * * *"
+  workflow_dispatch:
 jobs:
   test:
     timeout-minutes: 60
