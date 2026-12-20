@@ -49,6 +49,7 @@ build-backend = "flit_core.buildapi"
 coverage = "~=7.10.0"
 
 [tool.basedpyright]
+extraPaths = [".", "tools"]
 # Fork: the reference gate's strict check (tools/ratchet.py, .ratchet-baseline.json), measured on the fork's own lines
 # only (tools/ci.sh UPSTREAM_BASE).
 typeCheckingMode = "strict"

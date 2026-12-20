@@ -161,8 +161,20 @@ class Scans(unittest.TestCase):
 		)
 		counts = ratchet.scan_text("app/claim.py", text)
 		self.assertEqual(counts["suppressions"], 2)
-		self.assertEqual(counts["todo_unlinked"], 1)
 		self.assertEqual(counts["dry_todo"], 1)
+		self.assertEqual(ratchet.todo_lines("app/claim.py", text), [3])
+		self.assertEqual(
+			ratchet.scan_text("app/public/js/a.js", "// TODO tidy\n// TODO(#12)\n")["todo_unlinked"], 1
+		)
+
+	def test_python_todos_count_in_comments_and_docstrings_not_in_names_or_values(self) -> None:
+		text = (
+			'"""Claims.\n\nTODO split this.\n"""\nTODO = "todo"\nrows = [\n\t"XXX",\n\tKind.TODO,  # FIXME order\n]\n\n'
+			'def read() -> str:\n\t# a note\n\t"""XXX later"""\n\treturn "TODO"\n'
+		)
+		self.assertEqual(ratchet.todo_lines("app/claim.py", text), [3, 8, 13])
+		with self.assertRaises(ratchet.ToolFailed):
+			ratchet.todo_lines("app/claim.py", "x = (\n")
 
 	def test_js_suppressions(self) -> None:
 		text = "// @ts-ignore\n// @ts-nocheck\n// biome-ignore lint: x\n/* eslint-disable */\n"
@@ -710,8 +722,10 @@ class Methods(unittest.TestCase):
 	def test_completeness_listing_names_each_symbol_without_a_known_type(self) -> None:
 		at = {"start": {"line": 9}}
 		where = {"file": "/b/app/app/api.py", "message": "Return type is unknown", "range": at}
+		docstring = {"file": "/b/app/app/api.py", "message": "No docstring found for function", "range": at}
+		notes = ["x", docstring, where]
 		symbols = [
-			{"name": "app.api.fetch", "isExported": True, "isTypeKnown": False, "diagnostics": ["x", where]},
+			{"name": "app.api.fetch", "isExported": True, "isTypeKnown": False, "diagnostics": notes},
 			{"name": "app.api.Row", "isExported": True, "isTypeKnown": True, "isTypeAmbiguous": True},
 			{"name": "app.api.done", "isExported": True, "isTypeKnown": True},
 			{"name": "app.api._hidden", "isExported": False, "isTypeKnown": False},
@@ -728,6 +742,43 @@ class Methods(unittest.TestCase):
 		self.assertEqual(ratchet.completeness_listing(tool, theirs), [])
 		empty = run(json.dumps({"typeCompleteness": {"symbols": {}}}), 0)
 		self.assertEqual(ratchet.completeness_listing(empty), [])
+
+
+class UnreadableHooks(unittest.TestCase):
+	"""A function a hook names must not annotate with a name that exists only for the type checker."""
+
+	HOOKS = 'doc_events: dict[str, object] = {"Lead": {"after_insert": "app.leads.added"}}\n'
+	MODULE = (
+		"from typing import TYPE_CHECKING\n\nimport frappe\n\n"
+		"if TYPE_CHECKING:\n\tfrom app.types import Lead\n\n\tclass Row:\n\t\tpass\n\n"
+		"def added(doc: Lead, method: str | None = None) -> None:\n\tpass\n\n"
+		"def helper(doc: Lead) -> Row:\n\treturn doc.row\n"
+	)
+
+	def unreadable(self, text: str, path: str = "app/leads.py") -> list[str]:
+		return ratchet.unreadable_hooks(path, text, ratchet.hook_names(self.HOOKS))
+
+	def test_only_a_function_a_hook_names_counts(self) -> None:
+		self.assertEqual(self.unreadable(self.MODULE), ["app/leads.py:11: added uses Lead"])
+		self.assertEqual(self.unreadable(self.MODULE, "app/other.py"), [])
+
+	def test_a_readable_signature_passes(self) -> None:
+		self.assertEqual(self.unreadable("from __future__ import annotations\n" + self.MODULE), [])
+		self.assertEqual(self.unreadable(self.MODULE.replace("doc: Lead, method", 'doc: "Lead", method')), [])
+		self.assertEqual(self.unreadable(self.MODULE.replace("if TYPE_CHECKING", "if True")), [])
+
+	def test_the_scan_names_the_function_and_fails(self) -> None:
+		with tempfile.TemporaryDirectory() as folder:
+			app = Path(folder) / "app"
+			app.mkdir()
+			(app / "hooks.py").write_text(self.HOOKS)
+			(app / "leads.py").write_text(self.MODULE)
+			subprocess.run(["git", "-C", folder, "init", "-q"], check=True)
+			subprocess.run(["git", "-C", folder, "add", "app/hooks.py", "app/leads.py"], check=True)
+			with redirect_stdout(io.StringIO()) as output:
+				code = ratchet.main(["scan", folder, str(Path(folder) / "scan.json")])
+			self.assertEqual(code, ratchet.EXIT_TOOL)
+			self.assertIn("app/leads.py:11: added uses Lead", output.getvalue())
 
 
 class DefinedTests(unittest.TestCase):
