@@ -13,6 +13,8 @@ WORKBOOK = "Insights Workbook"
 
 
 class TestNameWorkbooksAsStringsGuard(UnitTestCase):
+    """The patch leaves a table alone until its DocType record is there."""
+
     def run_patch(self, record_exists: bool, column_type: str) -> MagicMock:
         fake = MagicMock()
         fake.db.table_exists.return_value = True
@@ -22,18 +24,18 @@ class TestNameWorkbooksAsStringsGuard(UnitTestCase):
             name_workbooks_as_strings.execute()
         return fake
 
-    def test_a_table_without_its_doctype_record_is_left_alone(self):
+    def test_a_table_without_its_doctype_record_is_left_alone(self) -> None:
         fake = self.run_patch(record_exists=False, column_type="bigint")
         fake.db.exists.assert_called_once_with("DocType", WORKBOOK)
         fake.db.get_column_type.assert_not_called()
         fake.db.set_value.assert_not_called()
 
-    def test_with_its_record_the_patch_reads_the_column(self):
+    def test_with_its_record_the_patch_reads_the_column(self) -> None:
         fake = self.run_patch(record_exists=True, column_type="varchar(140)")
         fake.db.get_column_type.assert_called_once_with(WORKBOOK, "name")
         fake.db.set_value.assert_not_called()
 
-    def test_imports_by_dotted_name(self):
+    def test_imports_by_dotted_name(self) -> None:
         from insights.patches.name_workbooks_as_strings import execute
 
         self.assertIs(execute, name_workbooks_as_strings.execute)
